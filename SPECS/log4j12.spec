@@ -6,7 +6,7 @@
 
 Name:          %{?scl_prefix}log4j12
 Version:       1.2.17
-Release:       23.2%{?dist}
+Release:       23.3%{?dist}
 Summary:       Java logging package
 License:       ASL 2.0
 URL:           http://logging.apache.org/log4j/1.2/
@@ -19,6 +19,8 @@ Patch0:        0001-logfactor5-changed-userdir.patch
 Patch1:        0009-Fix-tests.patch
 Patch2:        0010-Fix-javadoc-link.patch
 Patch3:        0001-Backport-fix-for-CVE-2017-5645.patch
+Patch4:        0001-Add-test-case-for-JNDI-disablement.patch
+Patch5:        0002-Disable-JNDI-by-default.patch
 
 BuildRequires: %{?scl_prefix}maven-local
 BuildRequires: %{?scl_prefix}mvn(ant-contrib:ant-contrib)
@@ -54,6 +56,8 @@ rm -rf docs/api
 %patch1 -p1 -b .fix-tests
 %patch2 -p1 -b .xlink-javadoc
 %patch3 -p1
+%patch4 -p1
+%patch5 -p1
 
 # Remove unavailable plugin
 %pom_remove_plugin :clirr-maven-plugin
@@ -103,6 +107,7 @@ mkdir -p tests/lib/
   ln -s `build-classpath jakarta-oro`
   ln -s `build-classpath javamail/mail`
   ln -s `build-classpath junit`
+  ln -s `build-classpath jms`
 )
 
 %mvn_compat_version log4j:log4j 1.2.17 1.2.16 1.2.15 1.2.14 1.2.13 1.2.12 12
@@ -135,6 +140,10 @@ ln -s log4j-%{version}.jar %{buildroot}%{_javadir}/log4j-1.jar
 %license LICENSE NOTICE
 
 %changelog
+* Wed Dec 15 2021 Mikolaj Izdebski <mizdebsk@redhat.com> - 1.2.17-23.3
+- Fix remote code execution vulnerability
+- Resolves: CVE-2021-4104
+
 * Wed Sep  4 2019 Mikolaj Izdebski <mizdebsk@redhat.com> - 1.2.17-23.2
 - Mass rebuild 2019-09-04
 
